@@ -1,0 +1,55 @@
+<div class="page-wrapper">
+  <div class="container detail-container">
+    @if (loading) {
+      <div class="spinner-center"><div class="spinner"></div></div>
+    } @else if (booking) {
+      <div class="glass-card-static animate-fade-in-up">
+        <div class="detail-header">
+          <div>
+            <p class="label">Reservation Number</p>
+            <h1 class="res-num">{{ booking.reservationNumber }}</h1>
+          </div>
+          <span class="badge" [class]="getStatusClass(booking.status)">{{ getStatusLabel(booking.status) }}</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="detail-grid">
+          <div class="detail-item"><span class="label">Hotel</span><span class="value">{{ booking.hotelName }}</span></div>
+          <div class="detail-item"><span class="label">Room</span><span class="value">{{ booking.roomType }} — {{ booking.roomNumber }}</span></div>
+          <div class="detail-item"><span class="label">Check-in</span><span class="value">{{ booking.checkInDate | date:'fullDate' }}</span></div>
+          <div class="detail-item"><span class="label">Check-out</span><span class="value">{{ booking.checkOutDate | date:'fullDate' }}</span></div>
+          <div class="detail-item"><span class="label">Guests</span><span class="value">{{ booking.numberOfGuests }}</span></div>
+          <div class="detail-item"><span class="label">Booked On</span><span class="value">{{ booking.createdAt | date:'medium' }}</span></div>
+        </div>
+
+        @if (booking.specialRequests) {
+          <div class="divider"></div>
+          <div class="detail-item"><span class="label">Special Requests</span><p class="value">{{ booking.specialRequests }}</p></div>
+        }
+
+        <div class="divider"></div>
+
+        <div class="pricing-section">
+          @if (booking.promoCode) {
+            <div class="price-row"><span>Promo Code</span><span class="promo-code">{{ booking.promoCode }}</span></div>
+            <div class="price-row discount"><span>Discount</span><span>-{{ booking.discountAmount }}</span></div>
+          }
+          <div class="price-row total"><span>Total Amount</span><span class="price">{{ booking.totalAmount }}</span></div>
+          @if (booking.loyaltyPointsEarned > 0) {
+            <div class="price-row points"><span>Points Earned</span><span>+{{ booking.loyaltyPointsEarned }} ⭐</span></div>
+          }
+        </div>
+
+        <div style="margin-top: 24px; text-align: center;">
+          <a routerLink="/bookings" class="btn btn-secondary">← Back to Bookings</a>
+        </div>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <h3>Booking not found</h3>
+        <a routerLink="/bookings" class="btn btn-secondary">← Back to Bookings</a>
+      </div>
+    }
+  </div>
+</div>

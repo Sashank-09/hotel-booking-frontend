@@ -1,0 +1,85 @@
+<div class="page-wrapper">
+  <div class="container">
+    <div class="section-header animate-fade-in-up">
+      <h1>My Bookings</h1>
+      <p>Manage your reservations and travel plans</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs animate-fade-in-up" style="animation-delay: 0.1s;">
+      @for (tab of ['all', 'confirmed', 'completed', 'cancelled']; track tab) {
+        <button class="tab" [class.active]="activeTab === tab" (click)="activeTab = $any(tab)">
+          {{ tab | titlecase }} ({{ getCount(tab) }})
+        </button>
+      }
+    </div>
+
+    @if (loading) {
+      <div class="spinner-center"><div class="spinner"></div></div>
+    } @else if (filteredBookings.length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>No bookings found</h3>
+        <p>Start exploring luxury hotels and make your first reservation</p>
+        <a routerLink="/" class="btn btn-primary">Browse Hotels</a>
+      </div>
+    } @else {
+      <div class="bookings-list">
+        @for (booking of filteredBookings; track booking.id; let i = $index) {
+          <div class="booking-card glass-card animate-fade-in-up" [style.animation-delay]="(i * 0.05) + 's'">
+            <div class="booking-header">
+              <div>
+                <span class="reservation-num">{{ booking.reservationNumber }}</span>
+                <span class="badge" [class]="getStatusClass(booking.status)">{{ getStatusLabel(booking.status) }}</span>
+              </div>
+              <span class="booking-date">{{ booking.createdAt | date:'mediumDate' }}</span>
+            </div>
+
+            <div class="booking-body">
+              <div class="booking-info">
+                <div class="info-row">
+                  <span class="info-label">🏨 Hotel</span>
+                  <span class="info-value">{{ booking.hotelName }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">🛏️ Room</span>
+                  <span class="info-value">{{ booking.roomType }} — {{ booking.roomNumber }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">📅 Stay</span>
+                  <span class="info-value">{{ booking.checkInDate | date:'mediumDate' }} → {{ booking.checkOutDate | date:'mediumDate' }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">👥 Guests</span>
+                  <span class="info-value">{{ booking.numberOfGuests }}</span>
+                </div>
+              </div>
+
+              <div class="booking-pricing">
+                @if (booking.discountAmount > 0) {
+                  <div class="discount-info">
+                    <span class="promo-code">{{ booking.promoCode }}</span>
+                    <span class="discount-amount">-${{ booking.discountAmount }}</span>
+                  </div>
+                }
+                <div class="total-amount">
+                  <span class="currency">$</span>{{ booking.totalAmount }}
+                </div>
+                @if (booking.loyaltyPointsEarned > 0) {
+                  <div class="points-earned">+{{ booking.loyaltyPointsEarned }} points</div>
+                }
+              </div>
+            </div>
+
+            <div class="booking-actions">
+              <a [routerLink]="['/bookings', booking.reservationNumber]" class="btn btn-secondary btn-sm">View Details</a>
+              @if (booking.status === 1) {
+                <button class="btn btn-danger btn-sm" (click)="cancelBooking(booking.id)">Cancel Booking</button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

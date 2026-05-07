@@ -1,0 +1,50 @@
+<div class="page-wrapper">
+  <div class="container">
+    <div class="section-header animate-fade-in-up">
+      <h1>Manage Bookings</h1>
+      <p>View and manage all bookings</p>
+    </div>
+    <a routerLink="/admin" class="btn btn-secondary btn-sm" style="margin-bottom: 24px;">← Dashboard</a>
+
+    @if (loading) {
+      <div class="spinner-center"><div class="spinner"></div></div>
+    } @else {
+      <div class="glass-card-static animate-fade-in-up" style="overflow-x: auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Reservation</th>
+              <th>Hotel</th>
+              <th>Room</th>
+              <th>Check-in</th>
+              <th>Check-out</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Update</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (b of bookings; track b.id) {
+              <tr>
+                <td><span class="res-num">{{ b.reservationNumber }}</span></td>
+                <td>{{ b.hotelName }}</td>
+                <td>{{ b.roomType }} {{ b.roomNumber }}</td>
+                <td>{{ b.checkInDate | date:'shortDate' }}</td>
+                <td>{{ b.checkOutDate | date:'shortDate' }}</td>
+                <td class="amount">${{ b.totalAmount }}</td>
+                <td><span class="badge" [class]="getStatusClass(b.status)">{{ getStatusLabel(b.status) }}</span></td>
+                <td>
+                  <select class="form-control status-select" [ngModel]="b.status" (ngModelChange)="updateStatus(b.id, $event)">
+                    <option [ngValue]="1">Confirmed</option>
+                    <option [ngValue]="2">Cancelled</option>
+                    <option [ngValue]="3">Completed</option>
+                  </select>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

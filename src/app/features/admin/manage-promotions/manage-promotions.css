@@ -1,0 +1,14 @@
+.promo-code-tag {
+  background: rgba(212, 175, 55, 0.15);
+  color: var(--gold);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.discount-pct {
+  color: var(--success);
+  font-weight: 600;
+}

@@ -1,0 +1,105 @@
+<div class="page-wrapper">
+  <div class="container">
+    <div class="admin-header animate-fade-in-up">
+      <div class="section-header">
+        <h1>Admin Dashboard</h1>
+        <p>Overview of your hotel booking platform</p>
+      </div>
+      <div class="admin-nav">
+        <a routerLink="/admin/users" class="admin-nav-btn">👥 Users</a>
+        <a routerLink="/admin/hotels" class="admin-nav-btn">🏨 Hotels</a>
+        <a routerLink="/admin/rooms" class="admin-nav-btn">🛏️ Rooms</a>
+        <a routerLink="/admin/bookings" class="admin-nav-btn">📋 Bookings</a>
+        <a routerLink="/admin/promotions" class="admin-nav-btn">🏷️ Promotions</a>
+      </div>
+    </div>
+
+    @if (loading) {
+      <div class="spinner-center"><div class="spinner"></div></div>
+    } @else if (dashboard) {
+      <!-- Stats Grid -->
+      <div class="stats-grid animate-fade-in-up" style="animation-delay: 0.1s;">
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(212, 175, 55, 0.15); color: var(--gold);">🏨</div>
+          <div class="stat-value">{{ dashboard.totalHotels }}</div>
+          <div class="stat-label">Total Hotels</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(99, 179, 237, 0.15); color: var(--info);">🛏️</div>
+          <div class="stat-value">{{ dashboard.totalRooms }}</div>
+          <div class="stat-label">Total Rooms</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(72, 187, 120, 0.15); color: var(--success);">📋</div>
+          <div class="stat-value">{{ dashboard.totalBookings }}</div>
+          <div class="stat-label">Total Bookings</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(246, 173, 85, 0.15); color: var(--warning);">👥</div>
+          <div class="stat-value">{{ dashboard.totalUsers }}</div>
+          <div class="stat-label">Total Users</div>
+        </div>
+      </div>
+
+      <div class="stats-grid animate-fade-in-up" style="animation-delay: 0.15s;">
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(72, 187, 120, 0.15); color: var(--success);">✓</div>
+          <div class="stat-value">{{ dashboard.activeBookings }}</div>
+          <div class="stat-label">Active Bookings</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(252, 129, 129, 0.15); color: var(--error);">✕</div>
+          <div class="stat-value">{{ dashboard.cancelledBookings }}</div>
+          <div class="stat-label">Cancelled</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(212, 175, 55, 0.15); color: var(--gold);">💰</div>
+          <div class="stat-value">${{ dashboard.totalRevenue | number:'1.0-0' }}</div>
+          <div class="stat-label">Total Revenue</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(99, 179, 237, 0.15); color: var(--info);">🏷️</div>
+          <div class="stat-value">{{ dashboard.totalPromotions }}</div>
+          <div class="stat-label">Promotions</div>
+        </div>
+      </div>
+
+      <!-- Recent Bookings -->
+      <div class="glass-card-static animate-fade-in-up" style="animation-delay: 0.2s;">
+        <h2 style="font-size: 1.2rem; margin-bottom: 16px;">Recent Bookings</h2>
+        @if (dashboard.recentBookings.length === 0) {
+          <p style="color: var(--text-muted);">No recent bookings</p>
+        } @else {
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Reservation</th>
+                  <th>User</th>
+                  <th>Hotel</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (b of dashboard.recentBookings; track b.reservationNumber) {
+                  <tr>
+                    <td><span style="color: var(--gold); font-family: monospace;">{{ b.reservationNumber }}</span></td>
+                    <td>{{ b.userName }}</td>
+                    <td>{{ b.hotelName }}</td>
+                    <td>${{ b.totalAmount }}</td>
+                    <td>
+                      <span class="badge" [class]="'badge-' + b.status.toLowerCase()">{{ b.status }}</span>
+                    </td>
+                    <td>{{ b.createdAt | date:'shortDate' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

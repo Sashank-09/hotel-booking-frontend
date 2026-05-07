@@ -1,0 +1,197 @@
+<div class="page-wrapper">
+  <div class="container">
+    @if (loading) {
+      <div class="spinner-center"><div class="spinner"></div></div>
+    } @else if (hotel) {
+      <!-- Hotel Header -->
+      <div class="hotel-header animate-fade-in-up">
+        <div class="hotel-hero-image">
+          <img [src]="hotel.imageUrl || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200'"
+               [alt]="hotel.name"
+               (error)="$any($event.target).src='https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200'" />
+          <div class="hero-overlay">
+            <div class="hero-content">
+              <div class="stars">
+                @for (star of getStars(hotel.starRating); track $index) {
+                  @if (star) { ★ } @else { ☆ }
+                }
+              </div>
+              <h1>{{ hotel.name }}</h1>
+              <p class="hotel-loc">📍 {{ hotel.location }}, {{ hotel.city }}, {{ hotel.country }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hotel-content">
+        <!-- About -->
+        <div class="content-section glass-card-static animate-fade-in-up" style="animation-delay: 0.1s;">
+          <h2>About This Property</h2>
+          <p class="hotel-desc">{{ hotel.description }}</p>
+          <div class="hotel-quick-info">
+            <div class="info-item">
+              <span class="info-icon">🏨</span>
+              <span>{{ hotel.totalRooms }} Rooms</span>
+            </div>
+            <div class="info-item">
+              <span class="info-icon">💰</span>
+              <span>From ${{ hotel.startingPrice }}/night</span>
+            </div>
+            <div class="info-item">
+              <span class="info-icon">⭐</span>
+              <span>{{ hotel.starRating }} Star Rating</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Availability Checker -->
+        <div class="content-section glass-card-static animate-fade-in-up" style="animation-delay: 0.15s;">
+          <h2>Check Availability</h2>
+          <div class="availability-form">
+            <div class="search-field">
+              <label>Check-in</label>
+              <input type="date" class="form-control" [(ngModel)]="checkIn" />
+            </div>
+            <div class="search-field">
+              <label>Check-out</label>
+              <input type="date" class="form-control" [(ngModel)]="checkOut" />
+            </div>
+            <div class="search-field">
+              <label>Guests</label>
+              <input type="number" class="form-control" min="1" [(ngModel)]="guests" />
+            </div>
+            <button class="btn btn-primary" (click)="checkAvailability()">Check Availability</button>
+          </div>
+        </div>
+
+        <!-- Rooms -->
+        <div class="content-section animate-fade-in-up" style="animation-delay: 0.2s;">
+          <h2>{{ checkedAvailability ? 'Available' : 'All' }} Rooms</h2>
+          @if (roomsLoading) {
+            <div class="spinner-center"><div class="spinner"></div></div>
+          } @else if (getDisplayRooms().length === 0) {
+            <div class="empty-state">
+              <div class="empty-icon">🛏️</div>
+              <h3>No rooms {{ checkedAvailability ? 'available for these dates' : 'found' }}</h3>
+              <p>Try different dates or guest count</p>
+            </div>
+          } @else {
+            <div class="rooms-grid">
+              @for (room of getDisplayRooms(); track room.id) {
+                <div class="room-card glass-card">
+                  <div class="room-image">
+                    <img [src]="room.imageUrl || 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=500'"
+                         [alt]="room.type"
+                         (error)="$any($event.target).src='https://images.unsplash.com/photo-1590490360182-c33d57733427?w=500'" />
+                    <span class="room-type-badge badge badge-gold">{{ room.type }}</span>
+                  </div>
+                  <div class="room-details">
+                    <h3>{{ room.type }} — Room {{ room.roomNumber }}</h3>
+                    <p class="room-desc">{{ room.description }}</p>
+                    <div class="room-amenities">
+                      @for (amenity of room.amenities | slice:0:4; track amenity) {
+                        <span class="amenity-tag">{{ amenity }}</span>
+                      }
+                      @if (room.amenities.length > 4) {
+                        <span class="amenity-tag">+{{ room.amenities.length - 4 }} more</span>
+                      }
+                    </div>
+                    <div class="room-meta">
+                      <span>👥 Up to {{ room.maxOccupancy }} guests</span>
+                      <span [class]="room.isAvailable ? 'available' : 'unavailable'">
+                        {{ room.isAvailable ? '✓ Available' : '✕ Unavailable' }}
+                      </span>
+                    </div>
+                    <div class="room-footer">
+                      <div class="price">
+                        <span class="currency">$</span>{{ room.pricePerNight }}
+                        <span class="per-night">/night</span>
+                      </div>
+                      <button class="btn btn-primary btn-sm" (click)="openBooking(room)" [disabled]="!room.isAvailable">
+                        Book Now
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Booking Modal -->
+    @if (showBookingModal && selectedRoom) {
+      <div class="modal-overlay" (click)="showBookingModal = false">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <h3>Complete Your Booking</h3>
+            <button class="modal-close" (click)="showBookingModal = false">✕</button>
+          </div>
+
+          <div class="booking-summary">
+            <div class="summary-row">
+              <span>Room</span>
+              <span>{{ selectedRoom.type }} — {{ selectedRoom.roomNumber }}</span>
+            </div>
+            <div class="summary-row">
+              <span>Check-in</span>
+              <span>{{ checkIn | date:'mediumDate' }}</span>
+            </div>
+            <div class="summary-row">
+              <span>Check-out</span>
+              <span>{{ checkOut | date:'mediumDate' }}</span>
+            </div>
+            <div class="summary-row">
+              <span>Nights</span>
+              <span>{{ getNights() }}</span>
+            </div>
+            <div class="summary-row">
+              <span>Guests</span>
+              <span>{{ guests }}</span>
+            </div>
+            <div class="divider"></div>
+            <div class="summary-row">
+              <span>Rate</span>
+              <span>${{ selectedRoom.pricePerNight }} × {{ getNights() }} nights</span>
+            </div>
+            @if (promoResult?.isValid) {
+              <div class="summary-row promo-discount">
+                <span>Discount ({{ promoResult.discountPercent }}%)</span>
+                <span>-${{ promoResult.discountAmount.toFixed(2) }}</span>
+              </div>
+            }
+            <div class="summary-row total">
+              <span>Total</span>
+              <span class="price">${{ getFinalAmount().toFixed(2) }}</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Promo Code</label>
+            <div class="promo-field">
+              <input type="text" class="form-control" placeholder="Enter promo code" [(ngModel)]="promoCode" />
+              <button class="btn btn-secondary btn-sm" (click)="applyPromo()" [disabled]="!promoCode">Apply</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Special Requests</label>
+            <textarea class="form-control" placeholder="Any special requests for your stay..." [(ngModel)]="specialRequests" rows="3"></textarea>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn btn-secondary" (click)="showBookingModal = false">Cancel</button>
+            <button class="btn btn-primary" (click)="confirmBooking()" [disabled]="bookingLoading">
+              @if (bookingLoading) {
+                <span class="spinner spinner-sm"></span> Processing...
+              } @else {
+                Confirm Booking — ${{ getFinalAmount().toFixed(2) }}
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

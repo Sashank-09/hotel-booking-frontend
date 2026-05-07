@@ -1,0 +1,3 @@
+.res-num { color: var(--gold); font-family: monospace; font-size: 0.82rem; }
+.amount { color: var(--gold); font-weight: 600; }
+.status-select { padding: 6px 10px; font-size: 0.8rem; min-width: 120px; }

@@ -1,0 +1,60 @@
+<nav class="navbar" (clickOutside)="closeMenus()">
+  <div class="nav-container">
+    <a routerLink="/" class="nav-brand" (click)="closeMenus()">
+      <span class="brand-icon">✦</span>
+      <span class="brand-text">LuxeStay</span>
+    </a>
+
+    <div class="nav-links" [class.active]="menuOpen">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenus()">Hotels</a>
+
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/bookings" routerLinkActive="active" (click)="closeMenus()">My Bookings</a>
+        <a routerLink="/loyalty" routerLinkActive="active" (click)="closeMenus()">Loyalty</a>
+      }
+
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin" routerLinkActive="active" (click)="closeMenus()">
+          <span class="admin-badge">★</span> Admin
+        </a>
+      }
+    </div>
+
+    <div class="nav-actions">
+      @if (auth.isLoggedIn()) {
+        <div class="profile-menu">
+          <button class="profile-btn" (click)="toggleProfile()">
+            <span class="avatar">{{ auth.currentUser()?.firstName?.charAt(0) }}{{ auth.currentUser()?.lastName?.charAt(0) }}</span>
+            <span class="profile-name">{{ auth.userName() }}</span>
+            <span class="chevron" [class.open]="profileOpen">▾</span>
+          </button>
+
+          @if (profileOpen) {
+            <div class="dropdown" @fadeIn>
+              <a routerLink="/profile" class="dropdown-item" (click)="closeMenus()">
+                <span>👤</span> Profile
+              </a>
+              <a routerLink="/bookings" class="dropdown-item" (click)="closeMenus()">
+                <span>📋</span> Bookings
+              </a>
+              <a routerLink="/loyalty" class="dropdown-item" (click)="closeMenus()">
+                <span>⭐</span> Loyalty Points
+              </a>
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item logout" (click)="logout()">
+                <span>🚪</span> Sign Out
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <a routerLink="/login" class="btn btn-secondary btn-sm" (click)="closeMenus()">Sign In</a>
+        <a routerLink="/register" class="btn btn-primary btn-sm" (click)="closeMenus()">Sign Up</a>
+      }
+
+      <button class="mobile-toggle" (click)="toggleMenu()">
+        @if (menuOpen) { ✕ } @else { ☰ }
+      </button>
+    </div>
+  </div>
+</nav>
